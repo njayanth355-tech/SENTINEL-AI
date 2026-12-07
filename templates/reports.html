@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENTINEL AI | Reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('index') }}"><div class="brand-mark">S</div><div><strong>SENTINEL<span>AI</span></strong><small>NETWORK DEFENCE</small></div></a>
+  <div class="side-label">WORKSPACE</div>
+  {% include "sidebar_nav.html" %}
+  <div class="sidebar-bottom"><div class="status-dot"></div><div><strong>Data sources</strong><small>Demo telemetry + local counters</small></div></div>
+</aside>
+<main class="main-content">
+  <header class="topbar">
+    <div><div class="eyebrow">SECURITY CENTRE / REPORTING</div><h1>Reports</h1><p class="subheading">Review event summaries and export a local report.</p></div>
+    <div class="top-actions"><span class="demo-pill"><i></i> DEMO + LOCAL DATA</span><a class="refresh-btn button-link" href="{{ url_for('index') }}">← <span>Overview</span></a><div class="avatar">SA</div></div>
+  </header>
+  <section class="metric-grid">
+    <article class="metric-card"><small>RECORDED EVENTS</small><strong id="report-events">—</strong></article>
+    <article class="metric-card"><small>OPEN EVENTS</small><strong id="report-open">—</strong></article>
+    <article class="metric-card"><small>RESOLVED EVENTS</small><strong id="report-resolved">—</strong></article>
+  </section>
+  <p class="module-message" id="report-message" role="status" aria-live="polite"></p>
+  <section class="panel">
+    <div class="panel-heading"><div><h3>Security report</h3><p>Summary of events stored in the local SQLite database</p></div><span class="live-label"><i></i> LOCAL DATA</span></div>
+    <div class="report-card">
+      <h3>Event register export</h3>
+      <p>Download a CSV file containing event IDs, timestamps, event names, test source addresses, severity, status, descriptions, origin, rule ID and anomaly evidence.</p>
+      <div class="report-actions"><a class="refresh-btn button-link" href="{{ url_for('reports_csv') }}">↓ Download CSV report</a><a class="refresh-btn button-link" href="{{ url_for('alerts_page') }}">Review security events</a></div>
+    </div>
+    <p class="report-note">Reports include seeded demo events and local counter-based anomaly alerts. Demo values are illustrative; local detections use aggregate operating-system counters only. This is not a certified security assessment.</p>
+  </section>
+  <footer><span>© 2026 SENTINEL AI</span><span>Seeded demo events + local anomaly detections</span></footer>
+</main>
+</div>
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+</body>
+</html>

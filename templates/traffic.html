@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENTINEL AI | Traffic Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+  <a class="brand" href="/"><div class="brand-mark">S</div><div><strong>SENTINEL<span>AI</span></strong><small>NETWORK DEFENCE</small></div></a>
+  <div class="side-label">WORKSPACE</div>
+  {% include "sidebar_nav.html" %}
+  <div class="sidebar-bottom"><div class="status-dot"></div><div><strong>Data sources</strong><small>Demo telemetry + local counters</small></div></div>
+</aside>
+<main class="main-content">
+  <header class="topbar">
+    <div><div class="eyebrow">SECURITY CENTRE / TRAFFIC ANALYSIS</div><h1>Traffic Analysis</h1><p class="subheading">Review illustrative network activity and packet trends.</p></div>
+    <div class="top-actions"><span class="demo-pill"><i></i> DEMO DATA</span><button class="refresh-btn" id="traffic-refresh">↻ <span>Refresh</span></button><div class="avatar">SA</div></div>
+  </header>
+  <section class="metric-grid">
+    <article class="metric-card"><small>PACKETS IN SAMPLE WINDOW</small><strong id="traffic-total">—</strong></article>
+    <article class="metric-card"><small>AVERAGE PACKETS / SAMPLE</small><strong id="traffic-average">—</strong></article>
+    <article class="metric-card"><small>TELEMETRY SOURCE</small><strong id="traffic-source" class="metric-source">Simulated demo telemetry</strong></article>
+  </section>
+  <p class="module-message" id="traffic-message" role="status" aria-live="polite"></p>
+  <section class="traffic-chart-grid" aria-label="Network traffic charts">
+    <article class="panel traffic-chart-card traffic-chart-wide">
+      <div class="panel-heading"><div><h3>Packet activity</h3><p>Simulated packet volume across the last two hours</p></div><span class="live-label"><i></i> SIMULATED</span></div>
+      <div class="chart-wrap tall"><canvas id="traffic-detail-chart" role="img" aria-label="Line chart of simulated packet activity over time"></canvas></div>
+    </article>
+    <article class="panel traffic-chart-card">
+      <div class="panel-heading"><div><h3>Inbound vs outbound</h3><p>Packets by direction for each sample</p></div></div>
+      <div class="chart-wrap tall"><canvas id="traffic-direction-chart" role="img" aria-label="Bar chart comparing inbound and outbound packets"></canvas></div>
+    </article>
+    <article class="panel traffic-chart-card">
+      <div class="panel-heading"><div><h3>Traffic mix</h3><p>Share of inbound and outbound packets</p></div></div>
+      <div class="chart-wrap tall"><canvas id="traffic-mix-chart" role="img" aria-label="Pie chart showing inbound and outbound packet share"></canvas></div>
+    </article>
+  </section>
+  <p class="report-note">This page displays generated sample values for interface testing. It does not capture, inspect, or monitor real network traffic.</p>
+  <footer><span>© 2026 SENTINEL AI</span><span>Defensive monitoring prototype · Demo data only</span></footer>
+</main>
+</div>
+<script src="{{ url_for('static', filename='js/traffic.js') }}"></script>
+</body>
+</html>

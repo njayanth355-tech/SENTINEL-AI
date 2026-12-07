@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENTINEL AI | Devices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('index') }}"><div class="brand-mark">S</div><div><strong>SENTINEL<span>AI</span></strong><small>NETWORK DEFENCE</small></div></a>
+  <div class="side-label">WORKSPACE</div>
+  {% include "sidebar_nav.html" %}
+  <div class="sidebar-bottom"><div class="status-dot"></div><div><strong>Data sources</strong><small>Demo telemetry + local counters</small></div></div>
+</aside>
+<main class="main-content">
+  <header class="topbar">
+    <div><div class="eyebrow">SECURITY CENTRE / ASSET INVENTORY</div><h1>Devices</h1><p class="subheading">View the sample devices represented in this demo environment.</p></div>
+    <div class="top-actions"><span class="demo-pill"><i></i> DEMO DATA</span><a class="refresh-btn button-link" href="{{ url_for('index') }}">← <span>Overview</span></a><div class="avatar">SA</div></div>
+  </header>
+  <section class="metric-grid">
+    <article class="metric-card"><small>DEVICES IN DEMO INVENTORY</small><strong id="device-total">—</strong></article>
+    <article class="metric-card"><small>ONLINE</small><strong id="device-online">—</strong></article>
+    <article class="metric-card"><small>INACTIVE / IDLE</small><strong id="device-idle">—</strong></article>
+  </section>
+  <p class="module-message" id="devices-message" role="status" aria-live="polite"></p>
+  <section class="panel">
+    <div class="panel-heading"><div><h3>Device inventory</h3><p>Illustrative devices and reserved example IP addresses</p></div><span class="live-label"><i></i> DEMO INVENTORY</span></div>
+    <div class="table-scroll"><table><thead><tr><th>DEVICE</th><th>IP ADDRESS (TEST)</th><th>TYPE</th><th>STATUS</th><th>LAST SEEN</th></tr></thead><tbody id="devices-body"><tr><td colspan="5" class="loading">Loading devices…</td></tr></tbody></table></div>
+  </section>
+  <p class="report-note">No network scan is performed. Device records are static demonstration data and do not represent devices on your network.</p>
+  <footer><span>© 2026 SENTINEL AI</span><span>Defensive monitoring prototype · Demo data only</span></footer>
+</main>
+</div>
+<script src="{{ url_for('static', filename='js/devices.js') }}"></script>
+</body>
+</html>

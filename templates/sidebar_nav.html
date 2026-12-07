@@ -1,0 +1,7 @@
+<nav aria-label="Main navigation">
+  <a class="nav-item{% if request.endpoint == 'index' %} active{% endif %}" href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}><span>▦</span> Overview</a>
+  <a class="nav-item{% if request.endpoint == 'alerts_page' %} active{% endif %}" href="{{ url_for('alerts_page') }}"{% if request.endpoint == 'alerts_page' %} aria-current="page"{% endif %}><span>◉</span> Security Alerts{% if request.endpoint in ('index', 'alerts_page') %} <b id="nav-alert-count">—</b>{% endif %}</a>
+  <a class="nav-item{% if request.endpoint == 'traffic' %} active{% endif %}" href="{{ url_for('traffic') }}"{% if request.endpoint == 'traffic' %} aria-current="page"{% endif %}><span>⌁</span> Traffic Analysis</a>
+  <a class="nav-item{% if request.endpoint == 'devices' %} active{% endif %}" href="{{ url_for('devices') }}"{% if request.endpoint == 'devices' %} aria-current="page"{% endif %}><span>▣</span> Devices</a>
+  <a class="nav-item{% if request.endpoint == 'reports' %} active{% endif %}" href="{{ url_for('reports') }}"{% if request.endpoint == 'reports' %} aria-current="page"{% endif %}><span>▤</span> Reports</a>
+</nav>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENTINEL AI | Security Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('index') }}"><div class="brand-mark">S</div><div><strong>SENTINEL<span>AI</span></strong><small>NETWORK DEFENCE</small></div></a>
+  <div class="side-label">WORKSPACE</div>
+  {% include "sidebar_nav.html" %}
+  <div class="sidebar-bottom"><div class="status-dot"></div><div><strong>Data sources</strong><small>Demo telemetry + local counters</small></div></div>
+</aside>
+<main class="main-content">
+  <header class="topbar">
+    <div><div class="eyebrow">SECURITY CENTRE / OVERVIEW</div><h1>Security Overview</h1><p class="subheading">Review overall security posture and monitoring status.</p></div>
+    <div class="top-actions"><span class="demo-pill"><i></i> DEMO SUMMARY</span><button class="refresh-btn" id="refresh-btn">↻ <span>Refresh</span></button><div class="avatar">SA</div></div>
+  </header>
+  <section class="welcome-row">
+    <div><h2>Good day, Analyst</h2><p>Here is the latest security posture for your environment.</p></div>
+    <div class="updated">LAST UPDATED<strong id="updated-at">Loading…</strong></div>
+  </section>
+  <section class="stats-grid overview-metrics" aria-label="Security overview metrics">
+    <article class="stat-card"><div class="stat-top"><span>PACKETS OBSERVED</span><span class="stat-icon cyan">⌁</span></div><div class="stat-value" id="packets-value">—</div><div class="stat-foot"><span class="green-text">●</span> Simulated traffic samples</div></article>
+    <article class="stat-card"><div class="stat-top"><span>OPEN SECURITY ALERTS</span><span class="stat-icon red">!</span></div><div class="stat-value" id="alerts-value">—</div><div class="stat-foot">Requires analyst review</div></article>
+    <article class="stat-card"><div class="stat-top"><span>DEVICES OBSERVED</span><span class="stat-icon purple">▣</span></div><div class="stat-value" id="devices-value">—</div><div class="stat-foot">Demo environment</div></article>
+    <article class="stat-card"><div class="stat-top"><span>NETWORK HEALTH</span><span class="stat-icon green">✓</span></div><div class="stat-value health-value" id="health-value">—</div><div class="stat-foot">Based on demo indicators</div></article>
+  </section>
+  <section class="panel system-monitor-panel" aria-labelledby="system-monitor-heading">
+    <div class="panel-heading system-monitor-heading">
+      <div>
+        <div class="system-monitor-title">
+          <h3 id="system-monitor-heading">Live Network Monitoring</h3>
+          <span class="system-data-badge">ACTUAL SYSTEM DATA</span>
+        </div>
+        <p>Local operating-system counters, separate from simulated dashboard telemetry.</p>
+      </div>
+      <span class="system-monitor-status" id="system-monitor-status" data-state="disconnected" role="status">Disconnected</span>
+    </div>
+    <div class="system-monitor-grid">
+      <article class="system-metric-card">
+        <div class="system-metric-label">TOTAL BYTES RECEIVED</div>
+        <strong class="system-metric-value" id="system-bytes-received">—</strong>
+        <span class="system-metric-caption">Cumulative counter</span>
+        <div class="system-metric-delta"><span>Since previous reading</span><strong id="system-delta-bytes-received">—</strong></div>
+      </article>
+      <article class="system-metric-card">
+        <div class="system-metric-label">TOTAL BYTES SENT</div>
+        <strong class="system-metric-value" id="system-bytes-sent">—</strong>
+        <span class="system-metric-caption">Cumulative counter</span>
+        <div class="system-metric-delta"><span>Since previous reading</span><strong id="system-delta-bytes-sent">—</strong></div>
+      </article>
+      <article class="system-metric-card">
+        <div class="system-metric-label">TOTAL PACKETS RECEIVED</div>
+        <strong class="system-metric-value" id="system-packets-received">—</strong>
+        <span class="system-metric-caption">Cumulative counter</span>
+        <div class="system-metric-delta"><span>Since previous reading</span><strong id="system-delta-packets-received">—</strong></div>
+      </article>
+      <article class="system-metric-card">
+        <div class="system-metric-label">TOTAL PACKETS SENT</div>
+        <strong class="system-metric-value" id="system-packets-sent">—</strong>
+        <span class="system-metric-caption">Cumulative counter</span>
+        <div class="system-metric-delta"><span>Since previous reading</span><strong id="system-delta-packets-sent">—</strong></div>
+      </article>
+    </div>
+    <div class="system-monitor-details">
+      <div>
+        <h4>Available network interfaces</h4>
+        <ul class="system-interface-list" id="system-interfaces"><li>Waiting for the first sample…</li></ul>
+      </div>
+      <div class="system-last-update">
+        <span>Last successful update</span>
+        <strong id="system-last-updated">Not updated yet</strong>
+      </div>
+    </div>
+    <p class="module-message system-monitor-message" id="system-monitor-message" role="status" aria-live="polite"></p>
+  </section>
+  <section class="panel overview-summary">
+    <div class="panel-heading"><div><h3>Security posture</h3><p>Overall status for the demo environment</p></div><span class="live-label"><i></i> MONITORING</span></div>
+    <div class="summary-score">
+      <div class="score-ring"><span>86<small>/100</small></span></div>
+      <div><strong>Good standing</strong><p>Illustrative security posture score</p></div>
+    </div>
+    <div class="summary-line"><span>System health</span><b id="health-summary">Loading…</b></div>
+    <div class="summary-line"><span>Detection engine</span><b class="green-text">● Active (local counters)</b></div>
+    <div class="summary-line"><span>Monitoring status</span><b class="green-text">● Running</b></div>
+  </section>
+  <p class="module-message" id="overview-message" role="status" aria-live="polite"></p>
+  <footer><span>© 2026 SENTINEL AI</span><span>Demo indicators + local system counters</span></footer>
+</main>
+</div>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
