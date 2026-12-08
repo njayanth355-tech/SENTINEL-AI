@@ -212,24 +212,30 @@ python -m unittest discover -s tests -v
 
 ## Screenshots
 
-Screenshots are not included yet. Replace each placeholder with a capture when available.
+No screenshots are currently available in the project. The entries below are intentionally labelled placeholders, not screenshots or evidence of live activity. Capture them manually from the running application and replace each note with the corresponding image. Do not create or present synthetic images as real application captures.
 
-### Overview
+### Overview dashboard
 
-> Screenshot placeholder - add an Overview dashboard capture here.
+> **Screenshot pending — capture manually.** Suggested file: `screenshots/overview.png`. Capture the Overview page (`/`) with its summary cards and charts. In the caption, distinguish demo-derived summaries from the local system monitoring panel.
 
-### Security Alerts
+### Live system monitoring
 
-> Screenshot placeholder - add a Security Alerts capture here.
+> **Screenshot pending — capture manually.** Suggested file: `screenshots/live-system-monitoring.png`. Capture the live monitoring panel on the Overview page (`/`) while it is showing data collected from the computer running SENTINEL AI. The panel displays aggregate operating-system counters, not packet contents or per-device traffic. Do not substitute demo values or a mocked API response; if a real reading is unavailable, capture that state and label it accordingly.
 
-### Traffic Analysis
+### Security alerts
 
-> Screenshot placeholder - add a Traffic Analysis capture here.
+> **Screenshot pending — capture manually.** Suggested file: `screenshots/security-alerts.png`. Capture the Alerts page (`/alerts`) and retain the page's distinction between seeded demo events and locally generated anomaly alerts. Do not generate an artificial live alert for the screenshot.
+
+### Traffic analysis
+
+> **Screenshot pending — capture manually.** Suggested file: `screenshots/traffic-analysis.png`. Capture the Traffic Analysis page (`/traffic`). Its charts use simulated demo telemetry; keep that data source clear in any accompanying caption.
 
 ### Devices
 
-> Screenshot placeholder - add a Devices capture here.
+> **Screenshot pending — capture manually.** Suggested file: `screenshots/devices.png`. Capture the Devices page (`/devices`). The inventory is illustrative and does not represent devices discovered on a network.
 
 ### Reports
 
-> Screenshot placeholder - add a Reports capture here.
+> **Screenshot pending — capture manually.** Suggested file: `screenshots/reports.png`. Capture the Reports page (`/reports`) with its report summary and export controls. Describe exported event data as local database content, which may include both seeded demo events and locally generated anomaly alerts.
+
+Before sharing captures publicly, review them for usernames, interface names, filesystem paths, or other local details you do not want to disclose. Add the manually captured images at the suggested paths and replace each placeholder with a Markdown image and a concise, accurate caption.
