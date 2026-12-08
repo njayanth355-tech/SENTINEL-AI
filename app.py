@@ -1,12 +1,14 @@
 from datetime import datetime, timedelta
 from contextlib import contextmanager
+import hmac
 import json
 import os
 from pathlib import Path
 import random
+import secrets
 import sqlite3
 
-from flask import Flask, jsonify, render_template, request, abort
+from flask import Flask, Response, jsonify, render_template, request, abort
 
 from monitoring.anomaly_config import AnomalyConfig
 from monitoring.anomaly_detector import AnomalyDetector
@@ -19,6 +21,62 @@ from monitoring.sampler import NetworkSampler
 from monitoring.system_monitor import SystemNetworkData
 
 app = Flask(__name__)
+
+
+def _resolve_app_environment(
+    app_environment: str | None,
+    running_as_main: bool,
+) -> str:
+    if app_environment is None or not app_environment.strip():
+        if running_as_main:
+            return "development"
+        raise RuntimeError(
+            "APP_ENV must be explicitly set to 'production' for WSGI deployment."
+        )
+
+    app_environment = app_environment.strip().lower()
+    if app_environment not in {"development", "production"}:
+        raise RuntimeError("APP_ENV must be either 'development' or 'production'.")
+    return app_environment
+
+
+def _configure_auth(
+    app_environment: str,
+    username: str | None,
+    password: str | None,
+) -> tuple[bool, str, str]:
+    auth_username = (username or "").strip()
+    auth_password = password or ""
+    has_auth_username = bool(auth_username)
+    has_auth_password = bool(auth_password.strip())
+    if has_auth_username != has_auth_password:
+        raise RuntimeError(
+            "SENTINEL_AUTH_USERNAME and SENTINEL_AUTH_PASSWORD must be set together."
+        )
+    if app_environment == "production" and not has_auth_username:
+        raise RuntimeError(
+            "SENTINEL_AUTH_USERNAME and SENTINEL_AUTH_PASSWORD must be set "
+            "when APP_ENV=production."
+        )
+    return has_auth_username and has_auth_password, auth_username, auth_password
+
+
+app_environment = _resolve_app_environment(
+    os.environ.get("APP_ENV"),
+    __name__ == "__main__",
+)
+is_local_development = app_environment == "development"
+secret_key = os.environ.get("SECRET_KEY")
+if not secret_key or not secret_key.strip():
+    if not is_local_development:
+        raise RuntimeError("SECRET_KEY must be set when APP_ENV=production.")
+    secret_key = secrets.token_urlsafe(32)
+app.config["SECRET_KEY"] = secret_key
+AUTH_ENABLED, AUTH_USERNAME, AUTH_PASSWORD = _configure_auth(
+    app_environment,
+    os.environ.get("SENTINEL_AUTH_USERNAME"),
+    os.environ.get("SENTINEL_AUTH_PASSWORD"),
+)
 BASE_DIR = Path(__file__).resolve().parent
 INSTANCE_DIR = BASE_DIR / "instance"
 DB_PATH = Path(
@@ -148,6 +206,31 @@ def fetch_events(search="", severity="", status="", origin=""):
     with get_db() as conn:
         rows = conn.execute(query, params).fetchall()
     return [serialize_event(row) for row in rows]
+
+
+@app.before_request
+def require_basic_authentication():
+    if not AUTH_ENABLED:
+        return None
+
+    authorization = request.authorization
+    if authorization is not None and authorization.type.lower() == "basic":
+        username_matches = hmac.compare_digest(
+            (authorization.username or "").encode("utf-8"),
+            AUTH_USERNAME.encode("utf-8"),
+        )
+        password_matches = hmac.compare_digest(
+            (authorization.password or "").encode("utf-8"),
+            AUTH_PASSWORD.encode("utf-8"),
+        )
+        if username_matches and password_matches:
+            return None
+
+    return Response(
+        "Authentication required.",
+        status=401,
+        headers={"WWW-Authenticate": 'Basic realm="SENTINEL AI"'},
+    )
 
 
 @app.before_request

@@ -1,3 +1,4 @@
+import base64
 import os
 import tempfile
 import unittest
@@ -7,6 +8,9 @@ from unittest.mock import patch
 
 _test_root = tempfile.TemporaryDirectory()
 os.environ["SENTINEL_AI_DATABASE"] = str(Path(_test_root.name) / "import.db")
+os.environ["APP_ENV"] = "development"
+os.environ.pop("SENTINEL_AUTH_USERNAME", None)
+os.environ.pop("SENTINEL_AUTH_PASSWORD", None)
 
 import app as app_module
 from monitoring.anomaly_config import AnomalyConfig, RATE_FIELDS
@@ -102,6 +106,79 @@ class AppIntegrationTests(unittest.TestCase):
         sampler_patch = patch.object(app_module, "network_sampler", sampler)
         sampler_patch.start()
         self.addCleanup(sampler_patch.stop)
+
+    def test_wsgi_requires_explicit_app_environment(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "explicitly set"):
+            app_module._resolve_app_environment(None, running_as_main=False)
+        with self.assertRaisesRegex(RuntimeError, "either 'development' or 'production'"):
+            app_module._resolve_app_environment("staging", running_as_main=False)
+        self.assertEqual(
+            app_module._resolve_app_environment(None, running_as_main=True),
+            "development",
+        )
+
+    def test_production_requires_non_empty_auth_credentials(self) -> None:
+        invalid_credentials = (
+            (None, None),
+            ("analyst", None),
+            (None, "password"),
+            (" ", "password"),
+            ("analyst", "  "),
+        )
+        for username, password in invalid_credentials:
+            with self.subTest(username=username, password=password):
+                with self.assertRaises(RuntimeError):
+                    app_module._configure_auth("production", username, password)
+
+        enabled, username, password = app_module._configure_auth(
+            "production",
+            " analyst ",
+            "password",
+        )
+        self.assertTrue(enabled)
+        self.assertEqual(username, "analyst")
+        self.assertEqual(password, "password")
+
+    def test_local_development_allows_missing_auth_credentials(self) -> None:
+        self.assertEqual(
+            app_module._resolve_app_environment(None, running_as_main=True),
+            "development",
+        )
+        enabled, username, password = app_module._configure_auth(
+            "development",
+            None,
+            None,
+        )
+        self.assertFalse(enabled)
+        self.assertEqual(username, "")
+        self.assertEqual(password, "")
+
+    def test_basic_auth_protects_routes_when_enabled(self) -> None:
+        auth_header = "Basic " + base64.b64encode(
+            b"analyst:strong-test-password"
+        ).decode("ascii")
+        with (
+            patch.object(app_module, "AUTH_ENABLED", True),
+            patch.object(app_module, "AUTH_USERNAME", "analyst"),
+            patch.object(app_module, "AUTH_PASSWORD", "strong-test-password"),
+        ):
+            unauthorized = self.client.patch(
+                "/api/events/1",
+                json={"status": "Resolved"},
+            )
+            self.assertEqual(unauthorized.status_code, 401)
+            self.assertEqual(
+                unauthorized.headers["WWW-Authenticate"],
+                'Basic realm="SENTINEL AI"',
+            )
+
+            authorized = self.client.patch(
+                "/api/events/1",
+                json={"status": "Resolved"},
+                headers={"Authorization": auth_header},
+            )
+            self.assertEqual(authorized.status_code, 200)
+            self.assertEqual(authorized.get_json()["status"], "Resolved")
 
     def test_existing_pages_and_api_response_shapes_remain_available(self) -> None:
         for path in ("/", "/alerts", "/traffic", "/devices", "/reports"):

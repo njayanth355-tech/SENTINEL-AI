@@ -93,7 +93,7 @@ With the virtual environment active:
 python app.py
 ```
 
-Open <http://127.0.0.1:5000>. Stop the development server with `Ctrl+C`. Running `python app.py` binds the development server to `127.0.0.1` with debug mode disabled. For interactive local debugging, run `flask --app app run --debug` and keep it bound to localhost. The Flask development server is not suitable for production; use a production WSGI server and appropriate deployment configuration for any deployment beyond local development.
+Open <http://127.0.0.1:5000>. Stop the development server with `Ctrl+C`. Running `python app.py` binds the development server to `127.0.0.1` with debug mode disabled. For interactive local debugging in PowerShell, set `$env:APP_ENV = "development"` before running `flask --app app run --debug` and keep it bound to localhost. WSGI deployments must explicitly set `APP_ENV=production`; importing the app without an explicit `APP_ENV` fails startup. The Flask development server is not suitable for production; use a production WSGI server and appropriate deployment configuration for any deployment beyond local development.
 
 By default, SQLite is created at `instance/sentinel.db`. To use another database file, set `SENTINEL_AI_DATABASE` before starting the process:
 
@@ -101,6 +101,15 @@ By default, SQLite is created at `instance/sentinel.db`. To use another database
 $env:SENTINEL_AI_DATABASE = "C:\SENTINEL\instance\sentinel-local.db"
 python app.py
 ```
+
+### Production authentication
+
+When `APP_ENV=production`, set `SECRET_KEY`, `SENTINEL_AUTH_USERNAME`, and
+`SENTINEL_AUTH_PASSWORD` through the deployment platform's secret configuration.
+The application refuses to start if any required value is missing. Configured
+credentials protect all application routes with HTTP Basic authentication; serve
+the application over HTTPS. For local Windows development, leave `APP_ENV` and
+the authentication variables unset to keep routes available without a login.
 
 ## Live network monitoring
 
