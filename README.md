@@ -1,30 +1,55 @@
-# SENTINEL AI - Local Network Security Monitoring
+# SENTINEL AI
 
-SENTINEL AI is a Flask and SQLite security-monitoring prototype with five dedicated interfaces. It combines illustrative demo telemetry and seeded demo events with optional live monitoring of the computer running the application. The local monitor uses operating-system network counters; it does not capture packets or inspect their contents.
+### Local Network Security Monitoring Prototype
 
-## Features
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?logo=render&logoColor=white)](https://sentinel-ai-prj9.onrender.com)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-SENTINEL--AI-181717?logo=github&logoColor=white)](https://github.com/njayanth355-tech/SENTINEL-AI)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-3.1.1-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-Python%20stdlib-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Gunicorn](https://img.shields.io/badge/Gunicorn-27.0.1-499848)](https://gunicorn.org/)
 
-- **Overview (`/`)** - Security summary, charts, and local system network monitoring.
-- **Security Alerts (`/alerts`)** - Search, filter, inspect, and update seeded demo events and locally generated anomaly alerts.
-- **Traffic Analysis (`/traffic`)** - Interactive line, bar, and pie charts using simulated demo telemetry.
-- **Devices (`/devices`)** - Illustrative device inventory; no discovery or network scan is performed.
-- **Reports (`/reports`)** - Event summary and CSV export from the local SQLite database.
-- **Local network monitoring** - Total bytes and packets sent and received, available interface names, deltas, timestamp, and collection errors.
-- **Anomaly detection** - Rate-based detection with a learned baseline, sustained-breach confirmation, recovery handling, and deduplicated alert persistence.
-- **Event APIs** - Dashboard, monitoring, event search/details/status updates, traffic and device demo data, and CSV export.
+SENTINEL AI is a Flask-based security-monitoring prototype that brings together an analyst dashboard, event review workflows, local operating-system network counters, and baseline-driven anomaly detection. The project is designed to make the source of each view clear: simulated demo telemetry and seeded events are distinct from counters collected on the host running the application.
 
-Traffic charts, device inventory, and the original seeded security events are demo data. The Overview's local-monitoring section and generated anomaly events are based on aggregate counters from the computer running SENTINEL AI. Demo events use reserved example IP addresses in `192.0.2.0/24`; they do not represent discovered hosts.
+> **Deployment scope:** The live Render demo can read counters only from its Render environment. It does not monitor the computer or network of someone visiting the site.
+
+## Project overview
+
+The project demonstrates a small end-to-end monitoring workflow: collect aggregate host network counters, calculate valid changes between samples, compare rates against a learned baseline, and persist generated anomaly events for review. It also includes clearly illustrative demo data to populate the dashboard and supporting pages.
+
+### Key features
+
+- **Overview (`/`)** — Security summary, demo charts, and a live host-monitoring panel.
+- **Security Alerts (`/alerts`)** — Search, filter, inspect, and update seeded demo events and locally generated anomaly alerts.
+- **Traffic Analysis (`/traffic`)** — Interactive charts backed by simulated demo telemetry.
+- **Devices (`/devices`)** — Illustrative inventory; the app does not discover devices or scan the network.
+- **Reports (`/reports`)** — Event summary and CSV export from the local SQLite database.
+- **Host monitoring** — Aggregate bytes and packets sent/received, interface names, counter deltas, timestamps, and collection errors.
+- **Anomaly detection** — Warm-up and rolling baselines, sustained-breach confirmation, recovery handling, and deduplicated alert persistence.
+
+### Data provenance
+
+| View or data | Source |
+|---|---|
+| Overview summary cards and traffic charts | Simulated demo telemetry |
+| Seeded security events | Illustrative demo records |
+| Generated anomaly events | Rate analysis of aggregate OS counters on the application host |
+| Live monitoring panel | `psutil` counters on the application host |
+| Devices page | Static illustrative inventory; no discovery or scan |
+| Reports and CSV export | Events stored in the local SQLite database, including demo and generated events |
+
+Demo event addresses use the reserved example range `192.0.2.0/24`; they do not represent discovered hosts. SENTINEL AI does not capture packets, inspect payloads, or identify per-process traffic.
 
 ## Technology stack
 
-- Python 3.10 or later (the source uses Python 3.10 type syntax).
-- Flask `3.1.1` and Jinja templates.
-- `psutil` for local operating-system network counters. It is listed without a version pin in `requirements.txt`.
-- SQLite via Python's standard library.
-- HTML, CSS, and JavaScript; the Traffic Analysis page loads Chart.js from jsDelivr.
-- Python `unittest` for automated tests.
+- **Python 3.10+** and **Flask 3.1.1** with Jinja templates.
+- **Gunicorn 27.0.1** as the production WSGI server.
+- **SQLite** through Python's standard library; no separate database service is required.
+- **psutil** for host operating-system network counters; it is listed without a version pin in `requirements.txt`.
+- **HTML, CSS, and JavaScript** for the interface; Chart.js and the Inter font are loaded from external CDNs.
+- **Python `unittest`** for automated tests.
 
-The Traffic Analysis charts and Inter font use external CDN resources and need internet access to load those assets. The Flask application and SQLite database run locally.
+The Traffic Analysis charts and Inter font require internet access to load their CDN assets.
 
 ## Project structure
 
@@ -34,6 +59,13 @@ The following is the application and test source layout. `.venv/` is a local, ig
 SENTINEL_AI/
 ├── .gitignore
 ├── README.md
+├── docs/
+│   └── screenshots/
+│       ├── 01-overview.png
+│       ├── 03-security-alerts.png
+│       ├── 04-traffic-analysis.png
+│       ├── 05-devices.png
+│       └── 06-reports.png
 ├── app.py
 ├── requirements.txt
 ├── .venv/                         # Local virtual environment (created during setup)
@@ -69,6 +101,21 @@ SENTINEL_AI/
     └── test_system_monitor.py
 ```
 
+## Architecture and monitoring workflow
+
+```text
+Browser
+  └── Flask pages and JSON APIs
+       ├── Demo dashboard, traffic, and device data
+       ├── SQLite event store
+       └── Host monitor (psutil)
+            └── 2-second sampler → deltas/rates → anomaly detector → SQLite
+```
+
+At startup, the app applies the versioned SQLite migration and seeds demo events if the event table is empty. On the first non-test request, a background sampler starts. It reads aggregate operating-system counters, derives deltas only from valid consecutive readings, and sends rates to the detector. The detector warms up a baseline, confirms sustained threshold breaches, handles recovery, and persists anomaly state and event transitions. The charts and inventory remain demo data and are not inputs to host monitoring.
+
+The monitor always observes the machine or container running the Flask app. When deployed on Render, that means the Render environment—not the visitor's Windows computer or their local network.
+
 ## Windows 11 installation
 
 Install Python 3.10 or newer and the Python Launcher for Windows. Open this project folder in PowerShell, then create and activate a virtual environment:
@@ -93,7 +140,7 @@ With the virtual environment active:
 python app.py
 ```
 
-Open <http://127.0.0.1:5000>. Stop the development server with `Ctrl+C`. Running `python app.py` binds the development server to `127.0.0.1` with debug mode disabled. For interactive local debugging in PowerShell, set `$env:APP_ENV = "development"` before running `flask --app app run --debug` and keep it bound to localhost. WSGI deployments must explicitly set `APP_ENV=production`; importing the app without an explicit `APP_ENV` fails startup. The Flask development server is not suitable for production; use a production WSGI server and appropriate deployment configuration for any deployment beyond local development.
+Open <http://127.0.0.1:5000>. Stop the development server with `Ctrl+C`. Running `python app.py` uses the local development mode, with `HOST` defaulting to `127.0.0.1` and `PORT` to `5000`. To override them in PowerShell, set `$env:HOST` and/or `$env:PORT` before starting the app. For interactive local debugging, set `$env:APP_ENV = "development"` before running `flask --app app run --debug` and keep it bound to localhost. The Flask development server is not suitable for production.
 
 By default, SQLite is created at `instance/sentinel.db`. To use another database file, set `SENTINEL_AI_DATABASE` before starting the process:
 
@@ -101,6 +148,25 @@ By default, SQLite is created at `instance/sentinel.db`. To use another database
 $env:SENTINEL_AI_DATABASE = "C:\SENTINEL\instance\sentinel-local.db"
 python app.py
 ```
+
+## Cloud deployment and authentication
+
+The linked live demo is hosted at [sentinel-ai-prj9.onrender.com](https://sentinel-ai-prj9.onrender.com). A production WSGI deployment must explicitly set `APP_ENV=production`; an unset or invalid `APP_ENV` during WSGI import fails startup rather than silently selecting development.
+
+For a Render start command, use:
+
+```bash
+gunicorn --workers 1 --threads 1 --bind 0.0.0.0:$PORT app:app
+```
+
+Configure these values in the hosting platform's environment/secret settings, not in source control:
+
+| Variable | Production requirement |
+|---|---|
+| `APP_ENV` | Set to `production` explicitly. |
+| `SECRET_KEY` | Required; supply a high-entropy secret. |
+| `SENTINEL_AUTH_USERNAME` | Required; non-empty Basic Auth username. |
+| `SENTINEL_AUTH_PASSWORD` | Required; non-empty Basic Auth password. |
 
 ### Production authentication
 
@@ -110,6 +176,15 @@ The application refuses to start if any required value is missing. Configured
 credentials protect all application routes with HTTP Basic authentication; serve
 the application over HTTPS. For local Windows development, leave `APP_ENV` and
 the authentication variables unset to keep routes available without a login.
+
+Running `python app.py` on Windows with `APP_ENV`, `SENTINEL_AUTH_USERNAME`, and
+`SENTINEL_AUTH_PASSWORD` unset uses the default local address `127.0.0.1:5000`.
+
+`SENTINEL_AI_DATABASE` optionally overrides the SQLite path. Cloud filesystems may be ephemeral, so attach persistent storage and point this variable at its writable mount if event history must survive redeployments. SQLite is local to an instance; use a single app instance and one Gunicorn worker for this prototype. The network sampler runs per process, so multiple workers would start independent samplers.
+
+### Render monitoring scope
+
+The monitor reads counters from the host environment where the app process runs. On Render, those are Render's counters—not the computer of the person visiting the demo. This deployment does not monitor a visitor's device or local network.
 
 ## Live network monitoring
 
